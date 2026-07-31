@@ -8,11 +8,14 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 source ./lib.sh
 require xorriso wimlib-imagex diff
 
-clean_iso="$OUTPUT_DIR/windows11-arm64-clean.iso"
+clean_iso="$(get_clean_iso)"
 injected="$WIM_WORK_DIR/injected"
 boot_wim="$injected/boot.wim"
 install_wim="$injected/install.wim"
-out_iso="$OUTPUT_DIR/windows11-arm64-samsung-galaxybookgo.iso"
+
+# Keep the source ISO's name (build number and all), just tag it.
+clean_base="$(basename "$clean_iso")"
+out_iso="$OUTPUT_DIR/${clean_base%.*}_samsung-galaxybookgo.${clean_base##*.}"
 
 for f in "$clean_iso" "$boot_wim" "$install_wim"; do
   [ -f "$f" ] || { echo "Missing: $f" >&2; exit 1; }

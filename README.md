@@ -69,8 +69,10 @@ into `build/wim-work/injected/`.
 ./scripts/06-rebuild-iso.sh
 ```
 
-Final ISO: `build/output/windows11-arm64-samsung-galaxybookgo.iso`. Write it
-to USB with Rufus, `dd`, or Etcher, and install normally.
+Final ISO: `build/output/<original-name>_samsung-galaxybookgo.iso` — the
+source ISO's original filename (build number and all) is preserved end to
+end, just tagged. Write it to USB with Rufus, `dd`, or Etcher, and install
+normally.
 
 ## Editions / licensing / product key
 
