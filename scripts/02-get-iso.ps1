@@ -41,8 +41,10 @@ try {
     }
   }
 
+  # Microsoft's own official ARM64 media uses volume labels like
+  # "CCCOMA_A64FRE_EN-GB_DV9" -- "_A64", not "ARM64"/"AA64".
   $label = $vol.FileSystemLabel
-  if ($label -notmatch "(?i)arm64|aa64") {
+  if ($label -notmatch "(?i)arm64|aa64|_a64") {
     Write-Warning "Couldn't confirm this is an ARM64 ISO from its volume label ('$label')."
     Write-Warning "Continuing anyway -- make sure it actually is ARM64 before installing."
   }

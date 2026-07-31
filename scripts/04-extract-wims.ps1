@@ -28,6 +28,12 @@ try {
   $drive = "$((( $mount | Get-Volume ).DriveLetter)):"
   Copy-Item (Join-Path $drive "sources\boot.wim") (Join-Path $handoff "boot.wim")
   Copy-Item (Join-Path $drive "sources\install.wim") (Join-Path $handoff "install.wim")
+
+  # Files copied off a mounted (read-only) ISO inherit the ReadOnly attribute,
+  # which makes DISM refuse to mount them for write access later (error
+  # 0xc1510111 "You do not have permissions to mount and modify this image").
+  Set-ItemProperty (Join-Path $handoff "boot.wim") -Name IsReadOnly -Value $false
+  Set-ItemProperty (Join-Path $handoff "install.wim") -Name IsReadOnly -Value $false
 }
 finally {
   Dismount-DiskImage -ImagePath $iso | Out-Null
