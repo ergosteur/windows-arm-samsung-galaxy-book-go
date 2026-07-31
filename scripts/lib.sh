@@ -4,7 +4,6 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD_DIR="${BUILD_DIR:-$REPO_ROOT/build}"
-UUP_DIR="$BUILD_DIR/uup"
 DRIVERS_DIR="$BUILD_DIR/drivers"
 WIM_WORK_DIR="$BUILD_DIR/wim-work"
 OUTPUT_DIR="$BUILD_DIR/output"

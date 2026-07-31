@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Alternative to 01-fetch-uup-package.sh + 02a-build-iso-uupdump.sh: use an
-# ISO you already have (e.g. built yourself via the Media Creation Tool /
-# uupdump.net in a browser, or any other clean Windows 11 ARM64 ISO) instead
-# of having this repo fetch one for you.
+# Stages a clean Windows 11 ARM64 ISO you already have for driver injection.
 #
-# Usage: ./02b-use-existing-iso.sh /path/to/Win11_ARM64.iso
+# Get one from Microsoft directly:
+#   https://www.microsoft.com/en-us/software-download/windows11arm64
+# (or build your own via uupdump.net, the Media Creation Tool, etc.)
+#
+# Usage: ./02-get-iso.sh /path/to/Win11_ARM64.iso
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 source ./lib.sh

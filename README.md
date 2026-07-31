@@ -8,10 +8,10 @@ keyboard or USB**, because Windows Setup's WinPE environment doesn't include
 this SoC's USB host controller (xHCI) or I2C keyboard/touchpad drivers, and
 Samsung doesn't publish drivers for this model. This repo automates:
 
-1. Building a clean, up-to-date, official Windows 11 ARM64 ISO via
-   [UUP dump](https://uupdump.net)'s Linux converter (downloads real files
-   straight from Microsoft's servers — nothing Microsoft-owned is ever
-   committed to this repo).
+1. Staging a clean, official Windows 11 ARM64 ISO — download one directly
+   from Microsoft at
+   [microsoft.com/en-us/software-download/windows11arm64](https://www.microsoft.com/en-us/software-download/windows11arm64)
+   (nothing Microsoft-owned is ever committed to this repo).
 2. Fetching the OEM driver pack for this laptop from an
    [archive.org mirror](https://archive.org/details/samsung-galaxy-book-go-snapdragon-7c-gen-2-np340xla-drivers)
    (extracted from the original OEM Windows install by a third party — also
@@ -32,22 +32,19 @@ staging logic, so this one step runs on Windows (a VM is fine).
 
 ### On Linux/macOS
 
-Requires: `aria2c`, `cabextract`, `wimlib-imagex`, `chntpw`, `genisoimage` or
-`mkisofs`, `xorriso`, `curl`, `unzip`, `7z`, `python3`.
+Requires: `wimlib-imagex`, `xorriso`, `curl`, `unzip`, `7z`.
 
 ```
-brew install aria2 cabextract wimlib xorriso p7zip   # macOS/Homebrew
-# chntpw + genisoimage aren't in Homebrew — on an immutable/atomic Linux
-# distro (Bazzite, Silverblue, etc.) run these in a distrobox/toolbox:
-#   sudo dnf install aria2 cabextract wimlib-utils chntpw genisoimage xorriso p7zip
+brew install wimlib xorriso p7zip   # macOS/Homebrew
+# or: sudo dnf install wimlib-utils xorriso p7zip   (Fedora/atomic — run in
+#     a distrobox/toolbox if your base OS is immutable)
+# or: sudo apt install wimtools xorriso p7zip-full   (Debian/Ubuntu)
 
-# Step 2: get a clean Windows 11 ARM64 ISO. Pick ONE of:
-./scripts/01-fetch-uup-package.sh        # find latest stable build via UUP dump API
-./scripts/02a-build-iso-uupdump.sh       #   ...then download from Microsoft + assemble it
-# OR, if you already have a clean ISO (Media Creation Tool, uupdump.net in a
-# browser, an older download, etc.) and want to skip the two steps above:
-./scripts/02b-use-existing-iso.sh /path/to/your-clean-win11-arm64.iso
+# Step 1: download a clean Windows 11 ARM64 ISO from Microsoft:
+#   https://www.microsoft.com/en-us/software-download/windows11arm64
+# (or build your own via uupdump.net, the Media Creation Tool, etc.)
 
+./scripts/02-get-iso.sh /path/to/your-clean-win11-arm64.iso
 ./scripts/03-fetch-drivers.sh       # download + extract OEM driver pack
 ./scripts/04-extract-wims.sh        # stage boot.wim/install.wim + drivers for handoff
 ```
@@ -84,17 +81,14 @@ list right after extraction so you can confirm what you're working with,
 and `06-rebuild-iso.sh` re-checks that list against the DISM-injected WIM
 before producing the final ISO, warning you if anything doesn't match.
 
-With the default `02a-build-iso-uupdump.sh` path this is a **multi-edition**
-ISO (Home + Pro), same as Microsoft's normal public download — which edition
-installs is determined by the product key you enter. Your OEM Home key (on
-the bottom of the laptop / in the BIOS) should select Home automatically.
-With `02b-use-existing-iso.sh` you get whatever edition(s) your source ISO
-already had (single-edition, multi-edition, Enterprise, N-editions, etc.).
+You get whatever edition(s) your source ISO already had — Microsoft's public
+download is multi-edition (Home + Pro), so which one installs is determined
+by the product key you enter. Your OEM Home key (on the bottom of the laptop
+/ in the BIOS) should select Home automatically.
 
 ## Repo contents
 
 Only scripts and documentation are committed. Nothing here redistributes
-Microsoft's Windows files or Samsung's driver binaries — both are fetched
-fresh from their respective sources (Microsoft's Windows Update servers via
-UUP dump, and the archive.org driver mirror) each time the scripts run, into
-a gitignored `build/` directory.
+Microsoft's Windows files or Samsung's driver binaries — the Windows ISO
+comes from Microsoft directly and the drivers from the archive.org mirror,
+both outside this repo, into a gitignored `build/` directory.
