@@ -10,7 +10,7 @@
 
   DISM's /Add-Driver does more than copy files: it parses each .inf, stages
   it into the offline image's driver store, and writes matching PnP registry
-  entries — that's why this step needs real Windows/DISM rather than a
+  entries -- that's why this step needs real Windows/DISM rather than a
   Linux-only file copy.
 
 .PARAMETER Root

@@ -20,25 +20,58 @@ Samsung doesn't publish drivers for this model. This repo automates:
    `install.wim` (fixes the installed OS) via DISM.
 4. Reassembling a bootable ISO.
 
-## Why a Windows machine is needed partway through
+## Why driver injection needs real Windows
 
-Steps 1, 2, and 4 run fine on Linux/macOS. Driver injection (step 3) needs
-real Windows: `DISM /Add-Driver` doesn't just copy files — it parses each
-`.inf`, stages it into the offline image's driver store, and writes matching
-PnP registry entries. There's no reliable open-source equivalent of that
-staging logic, so this one step runs on Windows (a VM is fine).
+Steps 1, 2, and 4 are just file manipulation and run fine on Linux/macOS.
+Driver injection (step 3) needs real Windows: `DISM /Add-Driver` doesn't
+just copy files — it parses each `.inf`, stages it into the offline image's
+driver store, and writes matching PnP registry entries. There's no reliable
+open-source equivalent of that staging logic. If you're not already on
+Windows, a VM works fine for just this step (see Option B below).
 
 ## Usage
 
-### On Linux/macOS
+Two ways to run this: entirely on Windows (`.ps1` scripts, PowerShell 5.1 —
+what ships in-box, no PS7/ADK install needed), or split across
+Linux/macOS + a Windows machine for just the DISM step (`.sh` scripts).
+Either way the final result is the same.
 
-Requires: `wimlib-imagex`, `xorriso`, `curl`, `unzip`, `7z`.
+### Option A: all on Windows
+
+Requires only what's already in Windows: PowerShell 5.1, `curl.exe`,
+`Mount-DiskImage`/`Dism`/`Get-WindowsImage` (all in-box). `06-rebuild-iso.ps1`
+fetches `oscdimg.exe` on first use directly from Microsoft's public symbol
+server — the same binary the multi-GB Windows ADK installs, without
+installing the rest of the ADK.
+
+Run from an elevated PowerShell prompt:
+
+```powershell
+cd scripts
+Set-ExecutionPolicy -Scope Process Bypass
+
+.\02-get-iso.ps1 C:\path\to\your-clean-win11-arm64.iso
+.\03-fetch-drivers.ps1
+.\04-extract-wims.ps1
+.\05-inject-drivers.ps1 -Root ..\build\wim-work\handoff
+# copy build\wim-work\handoff\boot.wim and install.wim into build\wim-work\injected\
+.\06-rebuild-iso.ps1
+```
+
+Final ISO: `build\output\<original-name>_samsung-galaxybookgo.iso`.
+
+### Option B: Linux/macOS + a Windows machine/VM for DISM
+
+Requires: `wimlib-imagex`, `curl`, `unzip`, `7z`, and a real `genisoimage`/
+`mkisofs` with UDF support (the `xorriso -as mkisofs` emulation some distros
+alias `genisoimage` to — Fedora/Bazzite included — silently lacks `-udf`;
+`06-rebuild-iso.sh` detects and rejects that emulation with a clear error).
 
 ```
-brew install wimlib xorriso p7zip   # macOS/Homebrew
-# or: sudo dnf install wimlib-utils xorriso p7zip   (Fedora/atomic — run in
-#     a distrobox/toolbox if your base OS is immutable)
-# or: sudo apt install wimtools xorriso p7zip-full   (Debian/Ubuntu)
+brew install wimlib p7zip cdrtools   # macOS/Homebrew — cdrtools = real genisoimage
+# or: sudo apt install wimtools p7zip-full genisoimage   (Debian/Ubuntu)
+# Fedora/atomic: run in a distrobox/toolbox if your base OS is immutable;
+#   sudo dnf install wimlib-utils p7zip genisoimage
 
 # Step 1: download a clean Windows 11 ARM64 ISO from Microsoft:
 #   https://www.microsoft.com/en-us/software-download/windows11arm64
@@ -50,20 +83,18 @@ brew install wimlib xorriso p7zip   # macOS/Homebrew
 ```
 
 This produces `build/wim-work/handoff/` — copy that whole folder to a
-Windows machine or VM.
+Windows machine or VM (e.g. `scp -r build/wim-work/handoff/* winbox:C:/winarm/`).
 
-### On Windows (elevated PowerShell)
+On Windows (elevated PowerShell):
 
 ```powershell
-cd path\to\handoff
+cd C:\winarm
 Set-ExecutionPolicy -Scope Process Bypass
 .\05-inject-drivers.ps1
 ```
 
-Copy the resulting `boot.wim` and `install.wim` back to the Linux machine,
-into `build/wim-work/injected/`.
-
-### Back on Linux/macOS
+Copy the resulting `boot.wim` and `install.wim` back to the Linux/macOS
+machine, into `build/wim-work/injected/`, then:
 
 ```
 ./scripts/06-rebuild-iso.sh
