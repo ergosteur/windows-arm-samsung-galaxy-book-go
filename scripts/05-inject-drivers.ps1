@@ -5,8 +5,10 @@
   keyboard/USB/touchpad on this hardware.
 
 .DESCRIPTION
-  Run from an elevated PowerShell prompt, from inside the folder produced by
-  04-extract-wims.sh (containing boot.wim, install.wim, and a drivers\ folder).
+  Run from an elevated PowerShell prompt, against the folder produced by
+  04-extract-wims.sh/04-extract-wims.ps1 (containing boot.wim, install.wim,
+  and a drivers\ folder) -- either by running from inside that folder, or
+  pointing -Root at it.
 
   DISM's /Add-Driver does more than copy files: it parses each .inf, stages
   it into the offline image's driver store, and writes matching PnP registry
@@ -64,6 +66,8 @@ Inject-AllIndices -WimPath $bootWim -DriversPath $drivers -MountDir $mount
 Inject-AllIndices -WimPath $installWim -DriversPath $drivers -MountDir $mount
 
 Write-Host ""
-Write-Host "Done. Copy these back to the Linux build machine, into build/wim-work/injected/:" -ForegroundColor Green
+Write-Host "Done. Copy these into build/wim-work/injected/ (on this machine if you're" -ForegroundColor Green
+Write-Host "running the all-Windows pipeline, or back to the Linux/macOS build machine" -ForegroundColor Green
+Write-Host "if you're using it for just this DISM step):" -ForegroundColor Green
 Write-Host "  $bootWim"
 Write-Host "  $installWim"
