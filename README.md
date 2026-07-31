@@ -75,12 +75,21 @@ into `build/wim-work/injected/`.
 Final ISO: `build/output/windows11-arm64-samsung-galaxybookgo.iso`. Write it
 to USB with Rufus, `dd`, or Etcher, and install normally.
 
-## Licensing / product key
+## Editions / licensing / product key
 
-This builds a **multi-edition** ISO (Home + Pro), same as Microsoft's normal
-public download — which edition installs is determined by the product key
-you enter. Your OEM Home key (on the bottom of the laptop / in the BIOS)
-should select Home automatically.
+Whatever editions are in `install.wim` going in are exactly what's in it
+coming out — driver injection and ISO rebuild only add drivers, they never
+add, remove, or rename an edition. `04-extract-wims.sh` prints the edition
+list right after extraction so you can confirm what you're working with,
+and `06-rebuild-iso.sh` re-checks that list against the DISM-injected WIM
+before producing the final ISO, warning you if anything doesn't match.
+
+With the default `02a-build-iso-uupdump.sh` path this is a **multi-edition**
+ISO (Home + Pro), same as Microsoft's normal public download — which edition
+installs is determined by the product key you enter. Your OEM Home key (on
+the bottom of the laptop / in the BIOS) should select Home automatically.
+With `02b-use-existing-iso.sh` you get whatever edition(s) your source ISO
+already had (single-edition, multi-edition, Enterprise, N-editions, etc.).
 
 ## Repo contents
 
