@@ -4,6 +4,10 @@
 # wimlib. No Microsoft binaries are ever committed to this repo — this step
 # downloads them fresh from Microsoft's servers into build/ (gitignored).
 #
+# Already have a clean Windows 11 ARM64 ISO of your own (Media Creation
+# Tool, uupdump.net in a browser, etc.)? Skip 01 + this script and run
+# ./02b-use-existing-iso.sh /path/to/your.iso instead.
+#
 # Requires: aria2c, cabextract, wimlib-imagex, chntpw, genisoimage or mkisofs
 #   Fedora/dnf: sudo dnf install aria2 cabextract wimlib-utils chntpw genisoimage
 #   Debian/apt: sudo apt install aria2 cabextract wimtools chntpw genisoimage

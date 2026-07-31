@@ -41,8 +41,13 @@ brew install aria2 cabextract wimlib xorriso p7zip   # macOS/Homebrew
 # distro (Bazzite, Silverblue, etc.) run these in a distrobox/toolbox:
 #   sudo dnf install aria2 cabextract wimlib-utils chntpw genisoimage xorriso p7zip
 
-./scripts/01-fetch-uup-package.sh   # find latest stable build, get UUP dump package
-./scripts/02-build-iso.sh           # download from Microsoft + assemble clean ISO
+# Step 2: get a clean Windows 11 ARM64 ISO. Pick ONE of:
+./scripts/01-fetch-uup-package.sh        # find latest stable build via UUP dump API
+./scripts/02a-build-iso-uupdump.sh       #   ...then download from Microsoft + assemble it
+# OR, if you already have a clean ISO (Media Creation Tool, uupdump.net in a
+# browser, an older download, etc.) and want to skip the two steps above:
+./scripts/02b-use-existing-iso.sh /path/to/your-clean-win11-arm64.iso
+
 ./scripts/03-fetch-drivers.sh       # download + extract OEM driver pack
 ./scripts/04-extract-wims.sh        # stage boot.wim/install.wim + drivers for handoff
 ```
