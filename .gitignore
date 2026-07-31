@@ -1,0 +1,15 @@
+# Build output — never commit Microsoft binaries or built images
+/build
+*.iso
+*.wim
+*.esd
+UUPs/
+mount/
+
+# Driver pack (redistributed by a third party on archive.org, not by us)
+drivers/
+
+# Misc
+*.log
+.DS_Store
+.claude/
