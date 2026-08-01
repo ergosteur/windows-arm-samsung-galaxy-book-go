@@ -73,7 +73,11 @@ else
   echo "$injected_editions"
 fi
 
-staging="$WIM_WORK_DIR/iso-staging"
+# Override with a symlink to a directory on a drive with more free space
+# if the default location is tight -- staging needs roughly the source
+# ISO's size again. rm -rf on a symlink only removes the link itself (not
+# its target's contents), so this is safe to point elsewhere.
+staging="${STAGING_DIR:-$WIM_WORK_DIR/iso-staging}"
 rm -rf "$staging"
 mkdir -p "$staging"
 

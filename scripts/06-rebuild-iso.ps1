@@ -49,9 +49,20 @@ else {
   $injectedEditions | ForEach-Object { Write-Host $_ }
 }
 
-$staging = Join-Path $BuildDir "iso-staging"
-if (Test-Path $staging) { Remove-Item -Recurse -Force $staging }
-New-Item -ItemType Directory -Force -Path $staging | Out-Null
+# Override with a directory junction/mount point (e.g. mklink /J) on a
+# drive with more free space if the ISO's drive is tight -- staging needs
+# roughly the source ISO's size again. $STAGING_DIR lets that live
+# elsewhere without disturbing the junction itself: if $staging already
+# exists, only its *contents* are cleared (Remove-Item on the directory
+# itself would delete a junction's link rather than just unlink it, on
+# PowerShell 5.1, silently defeating the redirect).
+$staging = if ($env:STAGING_DIR) { $env:STAGING_DIR } else { Join-Path $BuildDir "iso-staging" }
+if (Test-Path $staging) {
+  Get-ChildItem -Path $staging -Force | Remove-Item -Recurse -Force
+}
+else {
+  New-Item -ItemType Directory -Force -Path $staging | Out-Null
+}
 
 Write-Host "Mounting clean ISO and copying its contents to a staging folder..."
 $mount = Mount-DiskImage -ImagePath $cleanIso -PassThru
